@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic To-Do List</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 40px; }
+        #todo-container { background: #fff; padding: 20px; border-radius: 8px; max-width: 400px; margin: auto; }
+        h2 { text-align: center; }
+        #todo-input { width: 70%; padding: 8px; }
+        #add-btn { padding: 8px 12px; cursor: pointer; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 8px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+        .remove-btn { background: #e74c3c; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="todo-container">
+        <h2>To-Do List</h2>
+        <input type="text" id="todo-input" placeholder="Add a new task...">
+        <button id="add-btn">Add</button>
+        <ul id="todo-list"></ul>
+    </div>
+    <script>
+        const input = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const list = document.getElementById('todo-list');
+
+        addBtn.addEventListener('click', addTask);
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        function showDynamicMessage() {
+            const oldMsg = document.getElementById('dynamic-msg');
+            if (oldMsg) oldMsg.remove();
+
+            const msg = document.createElement('div');
+            msg.id = 'dynamic-msg';
+            msg.textContent = 'it is dinamic';
+            msg.style.position = 'fixed';
+            msg.style.background = '#222';
+            msg.style.color = '#fff';
+            msg.style.padding = '8px 16px';
+            msg.style.borderRadius = '6px';
+            msg.style.zIndex = 9999;
+
+            const container = document.getElementById('todo-container');
+            const rect = container.getBoundingClientRect();
+            const padding = 20;
+
+            let x, y;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const msgWidth = 120;
+            const msgHeight = 40;
+
+            let tries = 0;
+            do {
+                x = Math.floor(Math.random() * (vw - msgWidth));
+                y = Math.floor(Math.random() * (vh - msgHeight));
+                tries++;
+            } while (
+                x + msgWidth > rect.left - padding &&
+                x < rect.right + padding &&
+                y + msgHeight > rect.top - padding &&
+                y < rect.bottom + padding &&
+                tries < 20
+            );
+
+            msg.style.left = x + 'px';
+            msg.style.top = y + 'px';
+
+            document.body.appendChild(msg);
+
+            setTimeout(() => {
+                msg.remove();
+            }, 5000);
+        }
+
+        function addTask() {
+            const task = input.value.trim();
+            if (task === '') return;
+            const li = document.createElement('li');
+            li.textContent = task;
+            const removeBtn = document.createElement('button');
+            removeBtn.textContent = 'Remove';
+            removeBtn.className = 'remove-btn';
+            removeBtn.onclick = function() {
+                li.remove();
+                showDynamicMessage(); 
+            };
+            li.appendChild(removeBtn);
+            list.appendChild(li);
+            input.value = '';
+            input.focus();
+            showDynamicMessage(); 
+        }
+    </script>
+</body>
+</html>
